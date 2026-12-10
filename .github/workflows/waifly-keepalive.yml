@@ -4,7 +4,7 @@ on:
   schedule:
     # UTC 20:00 = 北京时间 04:00
     # 每周一、周四各跑一次,15天窗口内留足余量;即使某次失败也还有机会
-    - cron: '0 20 * * 1,4'
+    - cron: '0 4 * * 4'
   workflow_dispatch: {}    # 允许在 Actions 页面手动触发
 
 concurrency:
