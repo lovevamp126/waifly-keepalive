@@ -11,6 +11,9 @@ concurrency:
   group: waifly-keepalive
   cancel-in-progress: false
 
+permissions:
+  contents: write          # 允许 bot 提交并 push time.txt
+
 jobs:
   keepalive:
     runs-on: ubuntu-latest
@@ -33,3 +36,18 @@ jobs:
         run: python3 waifly_keepalive.py
         # 失败也继续通知(失败分支在脚本内已发送TG),所以不加 continue-on-error,
         # 保持非零退出码以便 GitHub 显示红色失败、触发邮件告警
+
+      # 更新时间到time.txt,避免6个月未更新导致工作流暂停
+      - name: 🕒 更新时间
+        if: always()        # 即使保活失败也照常刷新,保证工作流本身不被判为"不活跃"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          echo "$(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M:%S')" > time.txt
+          git add time.txt
+          if git diff --cached --quiet; then
+            echo "No need to commit"
+          else
+            git commit -m "⏱️ Auto Update by Github Actions $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M:%S')"
+            git push origin main
+          fi
